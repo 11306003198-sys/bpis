@@ -1,4 +1,6 @@
 <?php // includes/header.php
+require_once __DIR__ . '/session.php';
+
 // Each page sets $pageTitle BEFORE including this file.
 if (!isset($pageTitle)) {
     $pageTitle = 'SIRMS';
@@ -11,10 +13,7 @@ $activePage = $activePage ?? '';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?> | SIRMS</title>
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+    <link rel="stylesheet" href="public/css/bootstrap.min.css">
     <link rel="stylesheet" href="css/style.css">
     <style>
         :root {
@@ -106,39 +105,59 @@ $activePage = $activePage ?? '';
                        <?= $activePage === 'home' ? 'aria-current="page"' : '' ?>
                        href="index.php">Dashboard</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link<?= $activePage === 'students' ? ' active' : '' ?>"
-                       <?= $activePage === 'students' ? 'aria-current="page"' : '' ?>
-                       href="students.php">Students</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link<?= $activePage === 'add_student' ? ' active' : '' ?>"
-                       <?= $activePage === 'add_student' ? 'aria-current="page"' : '' ?>
-                       href="add_student.php">Add student</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link<?= $activePage === 'registration' ? ' active' : '' ?>"
-                       <?= $activePage === 'registration' ? 'aria-current="page"' : '' ?>
-                       href="registration.php">Student Registration</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link<?= $activePage === 'search' ? ' active' : '' ?>"
-                       <?= $activePage === 'search' ? 'aria-current="page"' : '' ?>
-                       href="search.php">Search Students</a>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="managementMenu"
-                       role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        Management
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-lg-end" aria-labelledby="managementMenu">
-                        <li><a class="dropdown-item" href="index.php#admissions">Admissions</a></li>
-                        <li><a class="dropdown-item" href="index.php#enrollment">Enrollment</a></li>
-                        <li><a class="dropdown-item" href="index.php#student-records">Student Records</a></li>
-                        <li><a class="dropdown-item" href="index.php#programs-classes">Programs &amp; Classes</a></li>
-                        <li><a class="dropdown-item" href="index.php#reports">Reports</a></li>
-                    </ul>
-                </li>
+
+                <?php if (isset($_SESSION['user_id'])): ?>
+                    <?php if ($_SESSION['role'] !== 'Student'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link<?= $activePage === 'students' ? ' active' : '' ?>"
+                               <?= $activePage === 'students' ? 'aria-current="page"' : '' ?>
+                               href="students.php">Students</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link<?= $activePage === 'add_student' ? ' active' : '' ?>"
+                               <?= $activePage === 'add_student' ? 'aria-current="page"' : '' ?>
+                               href="add_student.php">Add student</a>
+                        </li>
+                    <?php endif; ?>
+
+                    <?php if ($_SESSION['role'] === 'Admin'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link<?= $activePage === 'create_account' ? ' active' : '' ?>"
+                               <?= $activePage === 'create_account' ? 'aria-current="page"' : '' ?>
+                               href="create_account.php">Create account</a>
+                        </li>
+                    <?php endif; ?>
+
+                    <?php if (($_SESSION['student_id'] ?? null) !== null): ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="view_student.php">My profile</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="my_corrections.php">My corrections</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="request_correction.php">Request a correction</a>
+                        </li>
+                    <?php endif; ?>
+
+                    <li class="nav-item">
+                        <span class="nav-link text-primary fw-semibold">
+                            Logged in as <?= htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8') ?>
+                            (<?= htmlspecialchars($_SESSION['role'], ENT_QUOTES, 'UTF-8') ?>)
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <form action="logout.php" method="post" class="d-inline">
+                            <?php include __DIR__ . '/csrf_field.php'; ?>
+                            <button type="submit" class="nav-link btn btn-link">Log out</button>
+                        </form>
+                    </li>
+                <?php else: ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.php">Log in</a>
+                    </li>
+                <?php endif; ?>
+
                 <li class="nav-item">
                     <a class="nav-link" href="index.php#help">Help</a>
                 </li>
@@ -147,4 +166,3 @@ $activePage = $activePage ?? '';
     </nav>
 </header>
 <main class="container sirms-page py-4 py-lg-5">
-

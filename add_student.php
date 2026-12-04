@@ -2,7 +2,9 @@
 /* add_student.php - Week 6: Create (Registration adds a student)
    TOP HALF: logic only (prints nothing)
    BOTTOM HALF: HTML */
+require_once __DIR__ . '/includes/require_staff.php';
 require_once __DIR__ . '/includes/db.php';
+
 
 // ---------- 1. Starting values ----------
 $studentNumber = '';   $numberError  = '';
@@ -15,6 +17,8 @@ $formError     = '';
 
 // ---------- 2. Read + check (only after Submit) ----------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require __DIR__ . '/includes/csrf_check.php'; // Week 9: CSRF token
+
     $studentNumber = trim($_POST['student_number']);
     $fullName      = trim($_POST['full_name']);
     $email         = trim($_POST['email']);
@@ -104,6 +108,7 @@ include __DIR__ . '/includes/header.php';
 <?php endif; ?>
 
 <form action="add_student.php" method="post" novalidate>
+    <?php include __DIR__ . '/includes/csrf_field.php'; ?>
     <label for="student_number">Student number * <span class="hint">(e.g. T021)</span></label>
     <input type="text" id="student_number" name="student_number" value="<?= htmlspecialchars($studentNumber) ?>">
     <?php if ($numberError !== ''): ?>

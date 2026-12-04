@@ -1,19 +1,20 @@
 <?php
-// request_correction.php?number=T001
+// request_correction.php
 // Saves a correction as a DRAFT in profile_revisions.
 // The students table (the verified profile) is NOT changed.
+require_once __DIR__ . '/includes/require_login.php';
 require_once __DIR__ . '/includes/db.php';
 
-// ---------- A. Which student? (from the URL until Week 8 login)
-$number = '';
-if (isset($_GET['number'])) {
-    $number = trim($_GET['number']);
+// ---------- A. Students only (Week 8–9: get student from session, not URL)
+if (($_SESSION['role'] ?? '') !== 'Student' || ($_SESSION['student_id'] ?? null) === null) {
+    http_response_code(403);
+    exit('Sorry, only students can request a correction.');
 }
 
 // ---------- B. Find the verified profile
-$sql = 'SELECT * FROM students WHERE student_number = :number';
+$sql = 'SELECT * FROM students WHERE student_id = :id';
 $stmt = $pdo->prepare($sql);
-$stmt->bindValue(':number', $number);
+$stmt->bindValue(':id', $_SESSION['student_id']);
 $stmt->execute();
 $student = $stmt->fetch(PDO::FETCH_ASSOC);   // one row, or false if not found
 
@@ -57,6 +58,8 @@ if ($student !== false) {
 $canSave = ($student !== false && $openCount === 0);
 
 if ($canSave && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    require __DIR__ . '/includes/csrf_check.php'; // Week 9: CSRF token
+
     $fullName  = trim($_POST['full_name']);
     $email     = trim($_POST['email']);
     $mobile    = trim($_POST['mobile']);
@@ -118,8 +121,7 @@ if ($canSave && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute();          // status is 'Draft' by DEFAULT
 
         // Post/Redirect/Get: go to the list, so a refresh cannot save twice
-        header('Location: my_corrections.php?number=' . urlencode($number)
-               . '&saved=1');
+        header('Location: my_corrections.php?saved=1');
         exit;
     }
 }
@@ -134,22 +136,21 @@ include __DIR__ . '/includes/header.php';
 <?php if ($student === false): ?>
 
     <h1>Student not found</h1>
-    <p><a href="students.php">Back to the student list</a></p>
+    <p><a href="index.php">Back to home</a></p>
 
 <?php elseif ($openCount > 0): ?>
 
     <h1>Request a correction</h1>
     <p class="notice">You already have an open correction.</p>
-    <p><a href="my_corrections.php?number=<?= urlencode($number) ?>">
-        See my corrections</a></p>
+    <p><a href="my_corrections.php">See my corrections</a></p>
 
 <?php else: ?>
 
     <h1>Request a correction</h1>
     <p>Change only what is wrong. Registration checks it later.</p>
 
-    <form action="request_correction.php?number=<?= urlencode($number) ?>"
-          method="post" novalidate>
+    <form action="request_correction.php" method="post" novalidate>
+        <?php include __DIR__ . '/includes/csrf_field.php'; ?>
 
         <label for="full_name">Full name *</label>
         <input type="text" id="full_name" name="full_name"

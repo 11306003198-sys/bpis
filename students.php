@@ -1,5 +1,6 @@
 <?php
 /* students.php - Week 6 list (search arrives in Section 03) */
+require_once __DIR__ . '/includes/require_staff.php';
 require_once __DIR__ . '/includes/db.php';
 
 // No user input in this SQL, so query() is fine.
