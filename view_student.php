@@ -42,7 +42,6 @@ if (isset($_SESSION['role']) && $_SESSION['role'] === 'Student') {
 if ($student === false) {
     http_response_code(404);
 } else {
-    // Ensure $number is populated even when opened without ?number=
     $number = $student['student_number'];
 }
 
@@ -263,3 +262,5 @@ include __DIR__ . '/includes/header.php';
                             </a>
                             <a href="my_corrections.php" class="btn-sirms-secondary">
                                 <i class="fa-solid fa-list-check me-1"></i> My corrections
+                            </a>
+                        <?php else: ?>
