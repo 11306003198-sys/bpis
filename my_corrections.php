@@ -15,7 +15,7 @@ $sql = 'SELECT * FROM students WHERE student_id = :id';
 $stmt = $pdo->prepare($sql);
 $stmt->bindValue(':id', (int) $_SESSION['student_id'], PDO::PARAM_INT);
 $stmt->execute();
-$student = $stmt->fetch(PDO::FETCH_ASSOC);   // one row, or false if not found
+$student = $stmt->fetch(PDO::FETCH_ASSOC);
 
 // ---------- C. Get this student's corrections, newest first
 if ($student !== false) {
@@ -77,6 +77,11 @@ include __DIR__ . '/includes/header.php';
                                value="<?= htmlspecialchars($row['revision_id']) ?>">
                         <button type="submit">Delete draft</button>
                     </form>
+                <?php endif; ?>
+                <?php if ($status === 'Submitted'): ?>
+                    <span class="text-muted">Waiting for Registrar</span>
+                <?php elseif ($status === 'Approved' || $status === 'Rejected'): ?>
+                    <span class="text-muted">Completed</span>
                 <?php endif; ?>
             </td>
         </tr>

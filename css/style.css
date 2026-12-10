@@ -17,3 +17,21 @@ th a   { color: #fff; }
 .inline { display: inline; }
 .pager { margin-top: 1rem; }
 .pager a, .pager span { margin-right: .8rem; }
+
+/* Week 11: the Permanent address box */
+fieldset {
+    border: 1px solid #CCD7E3;
+    border-radius: 4px;
+    margin-top: 1rem;
+    padding: .25rem 1rem 1rem;
+}
+legend { font-weight: bold; color: #1F3A5F; padding: 0 .3rem; }
+fieldset select { width: 100%; padding: .4rem; box-sizing: border-box; }
+select:disabled { background: #EEF2F7; color: #8A96A6; }
+
+/* Week 11: Report bars */
+.chart     { max-width: 640px; margin-bottom: 1rem; }
+.bar-row   { display: flex; align-items: center; margin: .35rem 0; }
+.bar-label { width: 8rem; }
+.bar       { background: #1F3A5F; height: 1.4rem; border-radius: 3px; min-width: 2px; }
+.bar-value { margin-left: .5rem; font-weight: bold; }

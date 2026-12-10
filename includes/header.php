@@ -14,7 +14,8 @@ $activePage = $activePage ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?> | SIRMS</title>
     <link rel="stylesheet" href="public/css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
+
     <style>
         :root {
             --sirms-navy: #12304a;
@@ -118,6 +119,16 @@ $activePage = $activePage ?? '';
                                <?= $activePage === 'add_student' ? 'aria-current="page"' : '' ?>
                                href="add_student.php">Add student</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link<?= $activePage === 'live_search' ? ' active' : '' ?>"
+                               <?= $activePage === 'live_search' ? 'aria-current="page"' : '' ?>
+                               href="live_search.php">Live search</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link<?= $activePage === 'report' ? ' active' : '' ?>"
+                               <?= $activePage === 'report' ? 'aria-current="page"' : '' ?>
+                               href="report.php">Report</a>
+                        </li>
                     <?php endif; ?>
 
                     <?php if ($_SESSION['role'] === 'Admin'): ?>
@@ -127,6 +138,13 @@ $activePage = $activePage ?? '';
                                href="create_account.php">Create account</a>
                         </li>
                     <?php endif; ?>
+
+                    <?php if (in_array(strtolower($_SESSION['role'] ?? ''), ['registration', 'registrar'])): ?>
+    <li class="nav-item">
+        <a class="nav-link" href="corrections.php">Corrections</a>
+    </li>
+<?php endif; ?>
+
 
                     <?php if (($_SESSION['student_id'] ?? null) !== null): ?>
                         <li class="nav-item">
